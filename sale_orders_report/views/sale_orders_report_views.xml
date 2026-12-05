@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_orders_report_view_list" model="ir.ui.view">
+        <field name="name">sale.orders.report.list</field>
+        <field name="model">sale.orders.report</field>
+        <field name="arch" type="xml">
+            <list string="تقرير أوامر البيع" create="0" edit="0" delete="0"
+                  decoration-success="delivered == 'yes' and invoice_status == 'invoiced'"
+                  decoration-warning="delivered == 'no' and state == 'sale'"
+                  decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="date_order"/>
+                <field name="partner_id"/>
+                <field name="user_id" optional="show"/>
+                <field name="state" optional="show"/>
+                <field name="delivery_status" optional="show"/>
+                <field name="delivered" optional="hide"/>
+                <field name="invoice_status" optional="show"/>
+                <field name="invoice_count" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount_untaxed" sum="الإجمالي" optional="hide"/>
+                <field name="amount_total" sum="الإجمالي"/>
+                <field name="invoiced_amount" sum="الإجمالي"/>
+                <field name="to_invoice_amount" sum="الإجمالي"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sale_orders_report_view_pivot" model="ir.ui.view">
+        <field name="name">sale.orders.report.pivot</field>
+        <field name="model">sale.orders.report</field>
+        <field name="arch" type="xml">
+            <pivot string="تحليل أوامر البيع" sample="1">
+                <field name="partner_id" type="row"/>
+                <field name="delivered" type="col"/>
+                <field name="amount_total" type="measure"/>
+                <field name="invoiced_amount" type="measure"/>
+                <field name="to_invoice_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="sale_orders_report_view_search" model="ir.ui.view">
+        <field name="name">sale.orders.report.search</field>
+        <field name="model">sale.orders.report</field>
+        <field name="arch" type="xml">
+            <search string="بحث">
+                <field name="name" string="رقم الأمر"/>
+                <field name="partner_id"/>
+                <field name="user_id"/>
+                <field name="date_order"/>
+                <separator/>
+                <filter name="filter_confirmed" string="أوامر بيع مؤكدة" domain="[('state', '=', 'sale')]"/>
+                <filter name="filter_quotation" string="عروض أسعار" domain="[('state', 'in', ('draft', 'sent'))]"/>
+                <filter name="filter_cancel" string="ملغية" domain="[('state', '=', 'cancel')]"/>
+                <separator/>
+                <filter name="filter_delivered" string="تم التسليم للعميل" domain="[('delivered', '=', 'yes')]"/>
+                <filter name="filter_not_delivered" string="لم يتم التسليم" domain="[('delivered', '=', 'no')]"/>
+                <filter name="filter_partial" string="تسليم جزئي" domain="[('delivery_status', '=', 'partial')]"/>
+                <separator/>
+                <filter name="filter_invoiced" string="مفوتر بالكامل" domain="[('invoice_status', '=', 'invoiced')]"/>
+                <filter name="filter_to_invoice" string="للفوترة" domain="[('invoice_status', '=', 'to invoice')]"/>
+                <filter name="filter_has_invoices" string="له فواتير" domain="[('invoice_count', '&gt;', 0)]"/>
+                <filter name="filter_no_invoices" string="بدون فواتير" domain="[('invoice_count', '=', 0)]"/>
+                <separator/>
+                <filter name="filter_date" string="تاريخ الأمر" date="date_order"/>
+                <group string="تجميع حسب">
+                    <filter name="group_partner" string="العميل" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_user" string="مندوب المبيعات" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_delivered" string="التسليم" context="{'group_by': 'delivered'}"/>
+                    <filter name="group_invoice_status" string="حالة الفوترة" context="{'group_by': 'invoice_status'}"/>
+                    <filter name="group_state" string="حالة الأمر" context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="شهر الأمر" context="{'group_by': 'date_order:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="sale_orders_report_action" model="ir.actions.act_window">
+        <field name="name">تقرير أوامر البيع والتسليم والفواتير</field>
+        <field name="res_model">sale.orders.report</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="context">{'search_default_filter_confirmed': 1}</field>
+    </record>
+
+    <record id="sale_orders_report_export_xlsx_action" model="ir.actions.server">
+        <field name="name">تصدير Excel</field>
+        <field name="model_id" ref="model_sale_orders_report"/>
+        <field name="binding_model_id" ref="model_sale_orders_report"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_export_xlsx()</field>
+    </record>
+
+    <menuitem id="sale_orders_report_menu"
+              name="تقرير أوامر البيع والتسليم والفواتير"
+              parent="sale.menu_sale_report"
+              action="sale_orders_report_action"
+              sequence="50"/>
+</odoo>
