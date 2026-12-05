@@ -64,14 +64,13 @@
                 <filter name="filter_no_invoices" string="بدون فواتير" domain="[('invoice_count', '=', 0)]"/>
                 <separator/>
                 <filter name="filter_date" string="تاريخ الأمر" date="date_order"/>
-                <group string="تجميع حسب">
-                    <filter name="group_partner" string="العميل" context="{'group_by': 'partner_id'}"/>
-                    <filter name="group_user" string="مندوب المبيعات" context="{'group_by': 'user_id'}"/>
-                    <filter name="group_delivered" string="التسليم" context="{'group_by': 'delivered'}"/>
-                    <filter name="group_invoice_status" string="حالة الفوترة" context="{'group_by': 'invoice_status'}"/>
-                    <filter name="group_state" string="حالة الأمر" context="{'group_by': 'state'}"/>
-                    <filter name="group_month" string="شهر الأمر" context="{'group_by': 'date_order:month'}"/>
-                </group>
+                <separator/>
+                <filter name="group_partner" string="العميل" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_user" string="مندوب المبيعات" context="{'group_by': 'user_id'}"/>
+                <filter name="group_delivered" string="التسليم" context="{'group_by': 'delivered'}"/>
+                <filter name="group_invoice_status" string="حالة الفوترة" context="{'group_by': 'invoice_status'}"/>
+                <filter name="group_state" string="حالة الأمر" context="{'group_by': 'state'}"/>
+                <filter name="group_month" string="شهر الأمر" context="{'group_by': 'date_order:month'}"/>
             </search>
         </field>
     </record>
