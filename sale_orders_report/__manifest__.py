@@ -8,8 +8,7 @@
     'license': 'LGPL-3',
     'depends': ['sale_management', 'sale_stock'],
     'data': [
-        'security/ir.model.access.csv',
-        'security/security.xml',
+        'security/ir.access.csv',
         'views/sale_orders_report_views.xml',
     ],
     'installable': True,
